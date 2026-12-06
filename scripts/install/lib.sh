@@ -18,13 +18,13 @@ log_ok()   { echo -e "${GREEN}[OK]${NC}   $*" >&2; }
 log_warn() { echo -e "${YELLOW}[WARN]${NC}  $*" >&2; }
 log_err()  { echo -e "${RED}[ERROR]${NC} $*" >&2; }
 
-# Sets DISTRO (fedora|arch) and PKG_MANAGER (dnf|pacman) by reading
-# /etc/os-release's ID (falling back to ID_LIKE for derivatives — e.g. a
-# future EndeavourOS/CachyOS install would match via ID_LIKE=arch without
-# needing a new case arm). Refuses to guess: an unrecognized distro exits
+# Sets DISTRO (fedora) and PKG_MANAGER (dnf) by reading /etc/os-release's ID
+# (falling back to ID_LIKE for Fedora derivatives). Fedora is the only
+# supported distro right now. Refuses to guess: an unrecognized distro exits
 # with the detected ID/ID_LIKE rather than silently defaulting to one
-# package manager. Adding a third distro means adding one case arm here,
-# not touching every phase script.
+# package manager. Adding another distro means adding one case arm here and
+# the matching arms in is_installed and _pkg_manager_install below, plus
+# the per-distro hooks (pkg_*_<PKG_MANAGER>) for the packages that need them.
 detect_distro() {
     # Already detected (e.g. exported by the orchestrator), nothing to do.
     if [[ -n "${DISTRO:-}" && -n "${PKG_MANAGER:-}" && -n "${DISTRO_PRETTY_NAME:-}" ]]; then
@@ -44,14 +44,12 @@ detect_distro() {
 
     case "${ID:-}" in
         fedora) DISTRO="fedora"; PKG_MANAGER="dnf" ;;
-        arch)   DISTRO="arch";   PKG_MANAGER="pacman" ;;
         *)
             case " ${ID_LIKE:-} " in
                 *" fedora "*) DISTRO="fedora"; PKG_MANAGER="dnf" ;;
-                *" arch "*)   DISTRO="arch";   PKG_MANAGER="pacman" ;;
                 *)
                     log_err "Unrecognized distro (ID='${ID:-unknown}', ID_LIKE='${ID_LIKE:-}')." \
-                         "This repo only supports Fedora and Arch Linux right now."
+                         "This repo only supports Fedora right now."
                     exit 1
                     ;;
             esac
@@ -147,7 +145,6 @@ is_installed() {
 
     case "${PKG_MANAGER}" in
         dnf)    rpm -q "${real}" &>/dev/null ;;
-        pacman) pacman -Qq "${real}" &>/dev/null ;;
         *)      return 1 ;;
     esac
 }
@@ -166,67 +163,6 @@ _pkg_real_name() {
     fi
 }
 
-# _aur_helper
-#
-# Prints the installed AUR helper (yay or paru). Returns 1 if there is none.
-_aur_helper() {
-    local helper
-    for helper in yay paru; do
-        if command -v "${helper}" &>/dev/null; then
-            echo "${helper}"
-            return 0
-        fi
-    done
-    return 1
-}
-
-# _ensure_aur_helper
-#
-# Makes sure an AUR helper exists, bootstrapping yay or paru (user's choice)
-# via git + makepkg if not. Arch only.
-_ensure_aur_helper() {
-    if [[ "${PKG_MANAGER}" != "pacman" ]]; then
-        log_err "AUR helper requested on a system that isn't using pacman."
-        return 1
-    fi
-
-    if _aur_helper >/dev/null; then
-        return 0
-    fi
-
-    log_warn "About to bootstrap an AUR helper and build AUR packages with makepkg." \
-             "The AUR has had supply-chain-attack activity and registration freezes" \
-             "in the past. Check https://aur.archlinux.org and the package pages" \
-             "before trusting this if you haven't recently."
-
-    local helper
-    helper=$(choose_option "Choose an AUR helper to install" "[yay]" "paru") || return 1
-
-    log_info "Bootstrapping ${helper}..."
-    sudo pacman -S --needed --noconfirm git base-devel
-
-    local tmp status=0
-    tmp="$(mktemp -d)"
-    git clone "https://aur.archlinux.org/${helper}.git" "${tmp}" \
-        && (cd "${tmp}" && makepkg -si --noconfirm) \
-        || status=$?
-    rm -rf "${tmp}"   # always clean up, even if the build failed
-
-    return "${status}"
-}
-
-# aur_install AUR_PKG
-#
-# Installs AUR_PKG with the AUR helper, bootstrapping the helper first if
-# needed. Arch only. Call it from a pkg_install_* hook, which has already
-# been skipped if the package is installed.
-aur_install() {
-    local pkg="$1" helper
-    _ensure_aur_helper || return 1
-    helper=$(_aur_helper)
-    "${helper}" -S --needed --noconfirm "${pkg}"
-}
-
 # _pkg_manager_install PKG...
 #
 # Installs the given packages in one call with the current package manager.
@@ -234,7 +170,6 @@ aur_install() {
 _pkg_manager_install() {
     case "${PKG_MANAGER}" in
         dnf)    sudo dnf install -y "$@" ;;
-        pacman) sudo pacman -S --needed --noconfirm "$@" ;;
         *)      log_err "No install command for package manager '${PKG_MANAGER}'"; return 1 ;;
     esac
 }

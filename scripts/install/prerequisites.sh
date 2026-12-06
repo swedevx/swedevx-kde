@@ -10,19 +10,12 @@ source "${SCRIPT_DIR}/lib.sh"
 
 update_system() {
     log_info "Updating system packages"
-    case "${DISTRO}" in
-        fedora) sudo dnf upgrade -y ;;
-        arch)   sudo pacman -Syu --noconfirm ;;
-    esac
+    sudo dnf upgrade -y
 }
 
 add_third_part_repositories() {
     log_info "Adding third-party repositories..."
-
-    case "${PKG_MANAGER}" in
-        dnf)    add_fedora_repos ;;
-        pacman) log_warn "PACMAN IS THE PACKAGE_MANAGER, AUR WILL BE ADDED WHEN NEEDED!" ;;
-    esac
+    add_fedora_repos
 }
 
 add_fedora_repos() {

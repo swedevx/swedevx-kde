@@ -1,6 +1,6 @@
 # SweDevX KDE Setup
 
-A ready‑to‑run installer that configures a KDE Plasma workstation on Fedora or Arch Linux.
+A ready‑to‑run installer that configures a KDE Plasma workstation on Fedora.
 The script pulls in dotfiles, installs packages, and applies system settings so you can jump straight into work or personal use.
 
 ## Table of Contents
@@ -22,14 +22,14 @@ All state is recorded under `$XDG_STATE_HOME/system-setup/selected`.
 
 ## Features
 - **Dual profiles** – `personal` (default) and `work` with extra dev‑tools.
-- **Distro detection** – supports Fedora (dnf) and Arch (pacman) automatically.
+- **Distro detection** – supports Fedora (dnf). Other distributions are refused with a clear error.
 - **Dotfiles integration** – copies your `.zshrc`, `.vimrc`, etc. from `dotfiles/`.
 - **Wallpaper set‑up** – KDE wallpapers are installed from `wallpapers/`.
 - **System settings** – a curated set of Plasma tweaks in `scripts/install/system-settings.sh`.
 - **Idempotent phases** – each phase checks whether the necessary packages or configuration already exist.
 
 ## Prerequisites
-- A clean installation of **Fedora 39/40** or **Arch Linux** with the **KDE Plasma** meta‑package already installed.
+- A clean installation of **Fedora** with the **KDE Plasma** meta‑package already installed.
 - Internet access and `sudo` privileges.
 - `git` installed locally.
 
@@ -96,7 +96,7 @@ These are copied into the user's home directory during the `dotfiles.sh` phase.
 | Symptom | Likely Cause | Fix |
 |---------|--------------|-----|
 | `sudo: command not found` | `sudo` not installed | Install sudo manually. |
-| Package manager errors | Incorrect distro detection | Verify `install.sh` runs on a supported OS. |
+| Package manager errors | Not running on Fedora | Verify `install.sh` runs on Fedora (or a Fedora derivative). |
 | Files not copied | Permissions issue | Run installer with `sudo` or ensure your user has write rights to the target directories. |
 | KDE not loading custom wallpaper | `plasma-desktop` not restarted | Log out/in or restart Plasma after installation. |
 

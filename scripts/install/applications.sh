@@ -11,15 +11,7 @@ source "${SCRIPT_DIR}/lib.sh"
 
 # --- Brave Origin -----------------------------------------------------------
 
-# Arch: AUR package brave-origin-bin.
-pkg_install_brave-origin_pacman() {
-    aur_install brave-origin-bin
-}
-pkg_is_installed_brave-origin_pacman() {
-    pacman -Qq brave-origin-bin &>/dev/null
-}
-
-# Fedora: Brave's own repo, then the normal dnf install of brave-origin.
+# Brave's own repo, then the normal dnf install of brave-origin.
 pkg_setup_brave-origin_dnf() {
     local repo_file="/etc/yum.repos.d/brave-browser.repo"
 
@@ -33,7 +25,7 @@ pkg_setup_brave-origin_dnf() {
         --from-repofile=https://brave-browser-rpm-release.s3.brave.com/brave-browser.repo
 }
 
-# --- Proton Mail (Fedora only) ---
+# --- Proton Mail ---
 # Not in any repo: Proton publishes a signed RPM. Steps follow Proton's
 # "Verifying the Proton Mail desktop app package on Fedora" page.
 
@@ -79,8 +71,8 @@ pkg_install_proton-mail_dnf() {
 # install_browser
 #
 # Asks which web browser to install (Brave Origin is the default) and
-# installs it. Brave Origin uses the per-distro hooks above; Firefox comes
-# straight from the distro repos. Choosing "None" skips the installation.
+# installs it. Brave Origin uses the hooks above; Firefox comes straight
+# from the Fedora repos. Choosing "None" skips the installation.
 #
 # Returns:
 #   0 on success or when skipped, 1 on an unexpected choice or if input ends.
@@ -110,14 +102,10 @@ install_browser() {
 
 # install_email
 #
-# Asks which email client to install and installs it. Fedora only: other
-# distros skip it. Thunderbird is the default on work, Proton Mail on
-# personal (Proton Mail is not offered on work).
+# Asks which email client to install and installs it. Thunderbird is the
+# default on work, Proton Mail on personal (Proton Mail is not offered on
+# work).
 install_email() {
-    if [[ "${PKG_MANAGER}" != "dnf" ]]; then
-        return 0
-    fi
-
     local mail default
     default=$(by_profile "Proton Mail" "Thunderbird")   # personal, work
 
@@ -153,12 +141,8 @@ install_email() {
 # install_libreoffice
 #
 # Asks which LibreOffice parts to install (type "a" for the full suite) and
-# installs each as libreoffice-<part>. Fedora only: other distros skip it.
+# installs each as libreoffice-<part>.
 install_libreoffice() {
-    if [[ "${PKG_MANAGER}" != "dnf" ]]; then
-        return 0
-    fi
-
     local selected part
     selected=$(choose_multiple "Choose the LibreOffice parts to install" \
         "[Writer]" "[Calc]" "[Impress]" "Draw" "Math" "Base") || return 1

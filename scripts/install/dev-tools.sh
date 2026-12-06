@@ -8,8 +8,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib.sh
 source "${SCRIPT_DIR}/lib.sh"
 
-# Fedora names the package after the major version. Arch's dotnet-sdk needs
-# no hook, since the logical name already matches.
+# Fedora names the package after the major version, so the logical name
+# "dotnet-sdk" is mapped to the versioned package here.
 pkg_name_dotnet-sdk_dnf() {
     echo "dotnet-sdk-11.0"
 }
@@ -25,16 +25,7 @@ install_dotnet_sdk() {
 
 # --- Visual Studio Code (Microsoft's build) ---
 
-# Arch: the AUR package visual-studio-code-bin is Microsoft's build.
-# (`code` in the official repos is the open-source Code - OSS build.)
-pkg_install_visual-studio-code_pacman() {
-    aur_install visual-studio-code-bin
-}
-pkg_is_installed_visual-studio-code_pacman() {
-    pacman -Qq visual-studio-code-bin &>/dev/null
-}
-
-# Fedora: Microsoft's own repo, then the normal dnf install of `code`.
+# Microsoft's own repo, then the normal dnf install of `code`.
 pkg_name_visual-studio-code_dnf() {
     echo "code"
 }
@@ -59,7 +50,7 @@ gpgkey=https://packages.microsoft.com/keys/microsoft.asc
 EOF
 }
 
-# --- Passenger IDE (Fedora only) ---
+# --- Passenger IDE ---
 # Not in any repo: a tarball from GitHub with its own install.sh, which
 # installs for the current user only (~/.local/opt/passenger).
 
@@ -94,7 +85,7 @@ pkg_install_passenger-ide_dnf() {
 # install_ide
 #
 # Asks which IDE to install (Visual Studio Code is the default for both
-# profiles) and installs it. Passenger is only offered on Fedora.
+# profiles) and installs it.
 #
 # To use a different default per profile, replace the "[Visual Studio Code]"
 # bracket with a computed default, like this:
@@ -112,11 +103,7 @@ install_ide() {
     # local ide default
     # default=$(by_profile "Zed" "Visual Studio Code")   # personal, work
 
-    local options=("[Visual Studio Code]" "Zed")
-    if [[ "${PKG_MANAGER}" == "dnf" ]]; then
-        options+=("Passenger")
-    fi
-    options+=("None")
+    local options=("[Visual Studio Code]" "Zed" "Passenger" "None")
 
     ide=$(choose_option "Choose your development IDE" "${options[@]}") || return 1
     # ide=$(choose_option "Choose your development IDE" --default "${default}" \

@@ -21,16 +21,8 @@ ensure_locale_available() {
         return 0
     fi
 
-    case "${PKG_MANAGER}" in
-        dnf)
-            # Fedora ships the English locales in this package.
-            pkg_install_if_missing glibc-langpack-en
-            ;;
-        pacman)
-            sudo sed -i "s/^#\(${locale} UTF-8\)/\1/" /etc/locale.gen
-            sudo locale-gen
-            ;;
-    esac
+    # Fedora ships the English locales in this package.
+    pkg_install_if_missing glibc-langpack-en
 }
 
 # set_time_format_24h

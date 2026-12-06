@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# KDE Plasma Fedora and Arch Installation Script
-# Run this from the Terminal on a fresh Fedora or Arch install with KDE Plasma.
+# KDE Plasma Fedora Installation Script
+# Run this from the Terminal on a fresh Fedora install with KDE Plasma.
 #
 # Usage:
 #   chmod +x install.sh
