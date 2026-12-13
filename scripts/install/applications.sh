@@ -70,8 +70,9 @@ pkg_install_proton-mail_dnf() {
 
 # install_browser
 #
-# Asks which web browser to install (Brave Origin is the default) and
-# installs it. Brave Origin uses the hooks above; Firefox comes straight
+# Asks which web browser to install. Brave Origin is the default on the 
+# personal profile and Firefox on the work profile.
+# Then installs it. Brave Origin uses the hooks above; Firefox comes straight
 # from the Fedora repos. Choosing "None" skips the installation.
 #
 # Returns:
